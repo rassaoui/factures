@@ -1,0 +1,17 @@
+{
+  "name": "Factures Boucherie 2M",
+  "short_name": "Factures 2M",
+  "description": "Factures de la Boucherie 2M : tickets en photo, clients, TVA, PDF.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b1414",
+  "theme_color": "#a3121f",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
