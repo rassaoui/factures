@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Factures boucherie</title>
+<meta name="theme-color" content="#a3121f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161112);--card:light-dark(#f6f1f0,#221a1b);--line:light-dark(#e4d9d7,#3a2e2f);--ink:light-dark(#1b1414,#f3ecea);--mut:light-dark(#6d5f5d,#b3a5a3);--red:#a3121f;--redk:light-dark(#a3121f,#e04050);--gold:#e3a823;--ok:light-dark(#1d7a3e,#5cc985)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px;font-weight:600}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+.ghost{background:none}
+label{display:block;font-size:13px;color:var(--mut);font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;position:sticky;top:0;z-index:5}
+header::before{content:"";display:block;height:12px;background:repeating-linear-gradient(90deg,#fff 0 22px,var(--red) 22px 44px)}
+.top{max-width:1000px;margin:0 auto;padding:10px 16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:24px;font-weight:800;flex:1;text-transform:uppercase;letter-spacing:.02em}
+#mono{flex:none;width:44px;height:44px;border-radius:50%;background:#1b1414;border:2px solid #fff;display:grid;place-items:center;font-weight:800;font-size:17px}
+#instBtn{background:#fff;color:#a3121f;border-color:#fff}
+nav{max-width:1000px;margin:0 auto;display:flex;gap:4px;padding:8px 12px 0;overflow-x:auto}
+nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:10px 10px 0 0;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+</style>
+<header>
+  <div class="top"><span id="mono">B</span><h1 id="brand">Factures boucherie</h1><button id="instBtn" class="hide">Installer l'application</button></div>
+  <nav>
+    <a href="#facture" data-v="facture">Nouvelle facture</a>
+    <a href="#factures" data-v="factures">Factures</a>
+    <a href="#clients" data-v="clients">Clients</a>
+    <a href="#boucherie" data-v="boucherie">Ma boucherie</a>
+  </nav>
+</header>
+
+<main>
+<p id="demoNote" class="hide" style="background:#fff3d1;color:#3a2f12;border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:15px"><b>Démonstration.</b> Essayez tout : photo de ticket, clients, factures, PDF. Ici, WhatsApp, SMS et l'installation sont limités par Claude : ils marcheront complètement une fois l'application installée sur votre téléphone.</p>
+
+<style>
+.view{display:grid;gap:18px}
+.sec{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px}
+.sec h2{font-size:19px;font-weight:800;display:flex;gap:10px;align-items:center}
+.n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 160px}
+.warn{background:light-dark(#fff3d1,#3a2f12);border-radius:10px;padding:10px 12px;font-size:14px}
+.empty{color:var(--mut);margin:0;font-size:15px}
+#setupNote a{color:var(--redk);font-weight:600}
+</style>
+<section class="view" id="v-facture">
+  <p class="warn hide" id="setupNote">Avant votre première facture, remplissez <a href="#boucherie">les informations de votre boucherie</a> (nom, adresse, SIRET) : elles apparaissent en haut de chaque facture.</p>
+
+  <style>
+  #cres{display:grid;gap:6px}
+  #cres button{text-align:start;background:var(--bg);font-weight:400}
+  #cres b{font-weight:700}
+  .ccard{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:start;flex-wrap:wrap}
+  .ccard div{flex:1 1 200px;font-size:15px}
+  .ccard strong{font-size:17px;display:block}
+  </style>
+  <div class="sec">
+    <h2><span class="n">1</span>Client</h2>
+    <div id="cpick">
+      <div class="row">
+        <div><label for="cq">Chercher le nom de la société</label><input id="cq" type="search" autocomplete="off" placeholder="Ex. Restaurant Le Lilas"></div>
+        <button id="cnewBtn" style="flex:0 0 auto">+ Nouveau client</button>
+        <button id="cnone" class="ghost" style="flex:0 0 auto">Sans client (facture simplifiée)</button>
+      </div>
+      <div id="cres" style="margin-top:8px"></div>
+    </div>
+    <div id="cchosen" class="ccard hide"></div>
+  </div>
+
+  <style>
+  .drop{border:2px dashed var(--red);border-radius:14px;padding:18px;display:grid;gap:10px;justify-items:center;text-align:center;background:var(--bg)}
+  .drop p{margin:0;color:var(--mut);font-size:15px}
+  #tks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .tk{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;font-size:14px}
+  .tk img{width:100%;height:120px;object-fit:cover;display:block}
+  .tk div{padding:8px;display:grid;gap:6px}
+  .tk button{min-height:36px;padding:4px 8px;font-size:14px}
+  .st-ok{color:var(--ok);font-weight:700}.st-err{color:var(--redk);font-weight:700}
+  @keyframes pulse{50%{opacity:.4}}.st-run{animation:pulse 1.2s infinite;font-weight:700}
+  </style>
+  <div class="sec">
+    <h2><span class="n">2</span>Tickets de caisse</h2>
+    <div class="drop" id="drop">
+      <div class="acts" style="width:100%">
+        <button class="pri" id="photoBtn">Prendre le ticket en photo</button>
+        <button id="galBtn">Choisir dans les photos</button>
+      </div>
+      <input id="photo" type="file" accept="image/*" capture="environment" class="hide">
+      <input id="gal" type="file" accept="image/*" multiple class="hide">
+      <p id="photoHelp">L'appareil photo s'ouvre : prenez le ticket bien à plat, droit et éclairé. La lecture est gratuite et se fait dans le téléphone : vérifiez toujours les lignes, elle peut se tromper.</p>
+    </div>
+    <div id="tks"></div>
+  </div>
+
+  <style>
+  #lines{display:grid;gap:10px}
+  .ln{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end}
+  .ln .d{grid-column:1/-2}
+  .ln .del{grid-column:-2/-1;justify-self:end;width:44px;padding:0;font-size:22px}
+  .ln label{grid-column:span 1}
+  .ln label.t{grid-column:span 2}
+  .ln .src{grid-column:1/-1;font-size:13px;color:var(--mut)}
+  .ln input,.ln select{padding:8px}
+  @media(max-width:600px){.ln{grid-template-columns:repeat(4,minmax(0,1fr))}.ln label.t{grid-column:span 2}}
+  </style>
+  <div class="sec">
+    <h2><span class="n">3</span>Lignes de la facture</h2>
+    <p class="empty" style="font-size:14px">Prix toutes taxes comprises, comme sur les tickets. Vous pouvez corriger chaque ligne.</p>
+    <div id="lines"></div>
+    <div class="row"><button id="addLine" style="flex:0 0 auto">+ Ajouter une ligne à la main</button></div>
+  </div>
+
+  <style>
+  .tot{display:grid;gap:4px;font-size:16px}
+  .tot div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+  .tot .big{font-size:24px;font-weight:800;border:0;color:var(--redk)}
+  .acts{display:flex;gap:10px;flex-wrap:wrap}
+  .acts button{flex:1 1 180px}
+  .wa{background:#1f8f4e!important;border-color:#1f8f4e!important;color:#fff!important}
+  a.wa2{flex:1 1 180px;display:grid;place-items:center;min-height:44px;border-radius:10px;border:1px solid #1f8f4e;color:light-dark(#1f8f4e,#5cc985);font-weight:600;text-decoration:none;padding:8px 14px}
+  </style>
+  <div class="sec">
+    <h2><span class="n">4</span>Total et facture</h2>
+    <div class="row">
+      <div><label for="ino">Numéro</label><input id="ino" placeholder="Attribué à l'enregistrement"></div>
+      <div><label for="idate">Date</label><input id="idate" type="date"></div>
+    </div>
+    <div><label for="inote">Note sur la facture (facultatif)</label><textarea id="inote" rows="2" placeholder="Ex. Livraison du 14/12, paiement à 30 jours"></textarea></div>
+    <div class="tot" id="tot"></div>
+    <div class="acts">
+      <button class="pri" id="saveInv">Enregistrer la facture</button>
+      <button id="pdfInv" class="wa"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-4px;margin-inline-end:6px"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 2a7 7 0 1 1-3.6 13l-.3-.2-2.4.6.6-2.3-.2-.4A7 7 0 0 1 12 5Zm-3 3.5c-.3 0-.7.1-.9.5-.3.4-.9 1-.9 2.3s1 2.7 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.7.2-1.2.2-1.3-.1-.1-.2-.2-.5-.3l-1.7-.8c-.3-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4H9Z"/></svg>WhatsApp</button>
+      <button id="smsInv"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-4px;margin-inline-end:6px"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2Zm0 2v11l3-2h13V6H4Zm3 3h10v2H7V9Zm0 3h7v2H7v-2Z"/></svg>SMS</button>
+      <button id="bwInv">Imprimer noir et blanc</button>
+      <button class="ghost" id="resetInv">Nouvelle facture vide</button>
+    </div>
+    <div id="waBox" class="acts hide"></div>
+    <p class="empty" style="font-size:14px"><b>WhatsApp</b> : la facture en PDF est jointe toute seule ; touchez WhatsApp, choisissez le client (il doit être dans les contacts du téléphone), puis Envoyer. <b>SMS</b> : ouvre un SMS au numéro du client avec le message prêt ; ajoutez le PDF avec le trombone si besoin. <b>Imprimer noir et blanc</b> : choisissez l'application de votre imprimante (HP Smart, Epson, Canon, Mopria…), sinon le PDF va dans vos Téléchargements : ouvrez-le, puis ⋮ → Imprimer.</p>
+    <p id="invMsg" class="empty" role="status"></p>
+  </div>
+</section>
+
+<style>
+.list{display:grid;gap:10px}
+.item{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.item .info{flex:1 1 220px;font-size:15px}
+.item strong{font-size:17px;display:block}
+.item .amt{font-weight:800;font-size:18px}
+.item .btns{display:flex;gap:6px;flex-wrap:wrap}
+.item .btns button{min-height:40px;padding:6px 12px;font-size:15px}
+.head{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.head h2{font-size:28px;font-weight:800;flex:1 1 200px}
+.head input{flex:1 1 220px;width:auto}
+</style>
+<section class="view hide" id="v-factures">
+  <div class="head"><h2>Factures</h2><input id="fq" type="search" placeholder="Chercher un client ou un numéro" aria-label="Chercher une facture"></div>
+  <div class="list" id="flist"></div>
+</section>
+
+<section class="view hide" id="v-clients">
+  <div class="head"><h2>Clients</h2><input id="kq" type="search" placeholder="Chercher une société" aria-label="Chercher un client"><button class="pri" id="knew" style="flex:0 0 auto">+ Nouveau client</button></div>
+  <div class="list" id="klist"></div>
+</section>
+
+<section class="view hide" id="v-boucherie">
+  <div class="head"><h2>Ma boucherie</h2></div>
+  <form class="sec" id="shopForm">
+    <p class="empty" style="font-size:14px">Ces informations apparaissent en haut et en bas de chaque facture.</p>
+    <div><label for="s-name">Nom de la boucherie</label><input id="s-name" data-k="name"></div>
+    <div><label for="s-addr">Adresse</label><input id="s-addr" data-k="addr"></div>
+    <div class="row">
+      <div><label for="s-zip">Code postal</label><input id="s-zip" data-k="zip" inputmode="numeric"></div>
+      <div><label for="s-city">Ville</label><input id="s-city" data-k="city"></div>
+    </div>
+    <div class="row">
+      <div><label for="s-tel">Téléphone</label><input id="s-tel" data-k="tel" inputmode="tel"></div>
+      <div><label for="s-email">E-mail</label><input id="s-email" data-k="email" inputmode="email"></div>
+    </div>
+    <div class="row">
+      <div><label for="s-siret">SIRET</label><input id="s-siret" data-k="siret" inputmode="numeric"></div>
+      <div><label for="s-ape">Code APE</label><input id="s-ape" data-k="ape"></div>
+    </div>
+    <div><label for="s-tvaNo">N° TVA intracommunautaire</label><input id="s-tvaNo" data-k="tvaNo"></div>
+    <div class="row">
+      <div><label for="s-iban">IBAN (pour le paiement)</label><input id="s-iban" data-k="iban"></div>
+      <div><label for="s-rate">TVA par défaut</label><select id="s-rate" data-k="rate"><option value="5.5">5,5 % (viande, alimentation)</option><option value="10">10 % (plats préparés à consommer sur place)</option><option value="20">20 %</option></select></div>
+    </div>
+    <div><label for="s-ment">Mentions en bas de facture</label><textarea id="s-ment" data-k="ment" rows="3"></textarea></div>
+    <div class="acts"><button class="pri" type="submit">Enregistrer</button></div>
+    <p id="shopMsg" class="empty" role="status"></p>
+  </form>
+  <div class="sec">
+    <h2>Sauvegarde</h2>
+    <p class="empty" style="font-size:14px">Vos clients et vos factures sont gardés dans ce téléphone. Faites une sauvegarde de temps en temps (envoyez-la-vous sur WhatsApp ou par e-mail). Elle sert aussi à copier vos données sur la tablette : faites « Charger une sauvegarde » sur la tablette.</p>
+    <div class="acts"><button class="pri" id="bkOut">Faire une sauvegarde</button><button id="bkIn">Charger une sauvegarde</button></div>
+    <input type="file" id="bkFile" accept=".json,application/json" class="hide">
+    <p id="bkMsg" class="empty" role="status"></p>
+  </div>
+</section>
+
+</main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog form{padding:18px;display:grid;gap:10px}
+dialog h3{font-size:22px;font-weight:800}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:20;max-width:92vw}
+</style>
+<dialog id="cdlg">
+  <form id="cform">
+    <h3 id="cdlgT">Nouveau client</h3>
+    <div><label for="c-soc">Nom de la société *</label><input id="c-soc" data-k="soc" required></div>
+    <div><label for="c-contact">Contact</label><input id="c-contact" data-k="contact"></div>
+    <div><label for="c-addr">Adresse</label><input id="c-addr" data-k="addr"></div>
+    <div class="row">
+      <div><label for="c-zip">Code postal</label><input id="c-zip" data-k="zip" inputmode="numeric"></div>
+      <div><label for="c-city">Ville</label><input id="c-city" data-k="city"></div>
+    </div>
+    <div class="row">
+      <div><label for="c-siret">SIRET</label><input id="c-siret" data-k="siret" inputmode="numeric"></div>
+      <div><label for="c-tva">N° TVA</label><input id="c-tva" data-k="tva"></div>
+    </div>
+    <div class="row">
+      <div><label for="c-tel">Téléphone (WhatsApp et SMS)</label><input id="c-tel" data-k="tel" inputmode="tel"></div>
+      <div><label for="c-email">E-mail</label><input id="c-email" data-k="email" inputmode="email"></div>
+    </div>
+    <div class="acts"><button class="pri" type="submit">Enregistrer le client</button><button type="button" class="ghost" id="cCancel">Annuler</button></div>
+  </form>
+</dialog>
+<div id="toast" class="hide" role="status"></div>
+
+<script src="jspdf.umd.min.js"></script>
+<script src="jspdf.plugin.autotable.min.js"></script>
+<script src="tesseract.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>{const x=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:0};
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const money=n=>{const [a,b]=r2(+n||0).toFixed(2).split('.');return a.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+b+' €'};
+const fin=n=>n===''||n==null?'':String(n).replace('.',',');
+const frate=r=>String(r).replace('.',',');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const frDate=s=>s?s.split('-').reverse().join('/'):'';
+const RATES=[0,2.1,5.5,10,20];
+const DEF_MENT="Paiement à réception. En cas de retard de paiement : pénalités au taux de 3 fois le taux d'intérêt légal et indemnité forfaitaire pour frais de recouvrement de 40 €. Pas d'escompte pour paiement anticipé.";
+let toastT;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),3200)};
+
+/* ---------- données : tout est gardé dans ce téléphone ---------- */
+const st={clients:[],invoices:[],shop:{}};
+const LS='boucherie2m_';
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(LS+k))??d}catch{return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v));return true}catch{toast('Mémoire pleine : faites une sauvegarde puis supprimez de vieilles factures.');return false}};
+const defRate=()=>num(st.shop.rate)||5.5;
+const DEF_SHOP={name:'Boucherie 2M',addr:'14 rue Bordier',zip:'93300',city:'Aubervilliers',tel:'01 48 34 56 27',siret:'483 271 953 3018',ape:'522C',rate:'5.5'};
+async function put(kind,obj){
+  const l=st[kind],i=l.findIndex(x=>x.id===obj.id);
+  if(i>=0)l[i]=obj;else l.push(obj);
+  if(!lsSet(kind,l))throw new Error('mémoire pleine');
+  renderAll();
+}
+async function del(kind,id){st[kind]=st[kind].filter(x=>x.id!==id);lsSet(kind,st[kind]);renderAll()}
+async function putShop(){if(!lsSet('shop',st.shop))throw new Error('mémoire pleine')}
+st.clients=lsGet('clients',[]);st.invoices=lsGet('invoices',[]);st.shop=lsGet('shop',null)||{...DEF_SHOP};
+try{navigator.storage?.persist?.()}catch{}
+
+/* ---------- navigation ---------- */
+const views=['facture','factures','clients','boucherie'];
+function route(){
+  const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'facture';
+  for(const x of views)$('#v-'+x).classList.toggle('hide',x!==v);
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+const go=v=>{if(location.hash==='#'+v)route();else location.hash=v};
+
+/* ---------- facture en cours ---------- */
+let cur;
+function blank(){return{id:null,no:'',date:today(),clientId:null,lines:[],note:'',tickets:[]}}
+function resetCur(){
+  (cur?.tickets||[]).forEach(t=>URL.revokeObjectURL(t.url));
+  cur=blank();$('#ino').value='';$('#idate').value=cur.date;$('#inote').value='';$('#cq').value='';$('#invMsg').textContent='';$('#waBox').classList.add('hide');
+  renderClientPick();renderTickets();renderLines();
+}
+
+/* client */
+const cName=c=>c.soc||'(sans nom)';
+const cAddr=c=>[c.addr,[c.zip,c.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+const match=(c,q)=>[c.soc,c.contact,c.city,c.siret].join(' ').toLowerCase().includes(q);
+function renderClientPick(){
+  const c=st.clients.find(x=>x.id===cur.clientId)||(cur.id&&cur.client)||null;
+  const sel=!!c||!!cur.noClient;
+  $('#cpick').classList.toggle('hide',sel);$('#cchosen').classList.toggle('hide',!sel);
+  if(cur.noClient){
+    $('#cchosen').innerHTML=`<div><strong>Sans client</strong>Facture simplifiée, sans nom ni adresse de client.</div><button id="cchg">Changer</button>`;
+    return;
+  }
+  if(c){
+    $('#cchosen').innerHTML=`<div><strong>${esc(cName(c))}</strong>${esc(cAddr(c))}${c.contact?'<br>'+esc(c.contact):''}</div><button id="cchg">Changer</button>`;
+    return;
+  }
+  const q=$('#cq').value.trim().toLowerCase();
+  const res=q?st.clients.filter(x=>match(x,q)).slice(0,8):[];
+  $('#cres').innerHTML=q?(res.length?res.map(x=>`<button data-c="${esc(x.id)}"><b>${esc(cName(x))}</b> · ${esc(x.city||cAddr(x))}</button>`).join(''):`<p class="empty">Aucun client « ${esc($('#cq').value.trim())} ». <button id="cmk" class="ghost" style="min-height:0;padding:0;color:var(--redk)">Le créer</button></p>`):(st.clients.length?'':'<p class="empty">Aucun client pour l\'instant : créez le premier avec « Nouveau client ».</p>');
+}
+$('#cq').addEventListener('input',renderClientPick);
+$('#cres').addEventListener('click',e=>{
+  const b=e.target.closest('[data-c]');if(b){cur.clientId=b.dataset.c;renderClientPick();return}
+  if(e.target.id==='cmk')openClient(null,$('#cq').value.trim(),true);
+});
+$('#cchosen').addEventListener('click',e=>{if(e.target.id==='cchg'){cur.clientId=null;cur.client=null;cur.noClient=false;renderTotals();$('#cq').value='';renderClientPick();$('#cq').focus()}});
+$('#cnone').addEventListener('click',()=>{cur.noClient=true;cur.clientId=null;cur.client=null;renderClientPick();renderTotals()});
+$('#cnewBtn').addEventListener('click',()=>openClient(null,$('#cq').value.trim(),true));
+
+/* tickets : lecture gratuite dans le téléphone (Tesseract) */
+let tkN=0,busy=false,ocrW=null,ocrTk=null;
+$('#photoBtn').addEventListener('click',()=>$('#photo').click());
+$('#galBtn').addEventListener('click',()=>$('#gal').click());
+for(const id of ['#photo','#gal'])$(id).addEventListener('change',e=>{addPhotos([...e.target.files]);e.target.value=''});
+const drop=$('#drop');
+drop.addEventListener('dragover',e=>e.preventDefault());
+drop.addEventListener('drop',e=>{e.preventDefault();addPhotos([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')))});
+
+function addPhotos(files){
+  for(const f of files)cur.tickets.push({id:uid(),n:++tkN,file:f,url:URL.createObjectURL(f),status:'wait'});
+  renderTickets();queue();
+}
+/* photo -> gris, contraste renforcé, bonne taille pour la lecture */
+async function prep(f){
+  const bmp=await createImageBitmap(f);
+  const k=Math.min(2.5,2200/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0,c.width,c.height);
+  const im=g.getImageData(0,0,c.width,c.height),d=im.data,h=new Uint32Array(256);
+  for(let i=0;i<d.length;i+=4){const v=(d[i]*299+d[i+1]*587+d[i+2]*114)/1000|0;d[i]=v;h[v]++}
+  const n=d.length/4;let lo=0,hi=255,a=0;
+  while(lo<255&&(a+=h[lo])<n*0.02)lo++;a=0;while(hi>0&&(a+=h[hi])<n*0.10)hi--;
+  const sp=Math.max(1,hi-lo);
+  for(let i=0;i<d.length;i+=4){let v=(d[i]-lo)*255/sp;v=v<0?0:v>255?255:v;d[i]=d[i+1]=d[i+2]=v}
+  g.putImageData(im,0,0);return c;
+}
+async function getOcr(){
+  if(ocrW)return ocrW;
+  if(window.claude)await seedLang();
+  const base=new URL('.',location.href).href.replace(/\/$/,'');
+  ocrW=await Tesseract.createWorker('fra',1,{
+    workerPath:base+'/worker.min.js',corePath:base,langPath:base,workerBlobURL:false,
+    logger:m=>{if(ocrTk&&m.status==='recognizing text'){const p=Math.round(m.progress*100);if(p!==ocrTk.p){ocrTk.p=p;renderTickets()}}}
+  });
+  await ocrW.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+  return ocrW;
+}
+/* démo dans Claude : les données de langue sont servies en texte et rangées là où Tesseract les cherche */
+function kv(mode,val){return new Promise((ok,ko)=>{const o=indexedDB.open('keyval-store');o.onupgradeneeded=()=>o.result.createObjectStore('keyval');
+  o.onsuccess=()=>{const t=o.result.transaction('keyval',mode==='get'?'readonly':'readwrite').objectStore('keyval');const q=mode==='get'?t.get('./fra.traineddata'):t.put(val,'./fra.traineddata');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)};o.onerror=()=>ko(o.error)})}
+async function seedLang(){
+  try{if(await kv('get'))return;const r=await fetch('fra-traineddata.txt');if(!r.ok)return;
+    const b=atob((await r.text()).trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);await kv('put',u)}catch{}
+}
+const toN=s=>{s=String(s).replace(/\s/g,'');if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'');return num(s)};
+function parseTicket(text){
+  const P=/(-?\d{1,4}(?:[ .]\d{3})*[.,]\d{2})(?!\d)/g;
+  const TOT=/total|net\s*[aà]\s*payer|[aà]\s*payer/i;
+  const SKIP=/sous[- ]?tot|montant|esp[eè]ce|rendu|monnaie|carte|\bcb\b|ch[eè]que|paiement|\btva\b|\bvat\b|\btax|\bh\.?t\.?\b|\bttc\b|merci|siret|siren|t[eé]l[eé.]|\bt[eé]l\b|nb\.?\s*art|articles?\s*:|caisse|vendeur|fid[eé]lit|avoir|bancaire|visa|mastercard|sans contact|\brue\b|avenue|\bav\.|boulevard|\bbd\b|place\b|\bwww|@|\bnaf\b|\bape\b|ticket|facture|client|transaction|autoris|\bdate\b|heure|\bqt[eé]\b|d[eé]signation|\bprix\b/i;
+  const ADDR=/\b\d{5}\s+\p{L}{3,}/u;
+  let date=null,total=null,pend='';const out=[];
+  for(const raw of text.split('\n')){
+    const l=raw.replace(/[|_]/g,' ').replace(/\s+/g,' ').replace(/(\d)\s?([.,])\s(\d{2})(?!\d)/g,'$1$2$3').trim();if(!l)continue;
+    const dm=l.match(/\b(\d{2})[\/.-](\d{2})[\/.-](\d{2,4})\b/);
+    if(dm&&!date&&+dm[1]>=1&&+dm[1]<=31&&+dm[2]>=1&&+dm[2]<=12)date=(dm[3].length===2?'20'+dm[3]:dm[3])+'-'+dm[2]+'-'+dm[1];
+    const pr=[...l.matchAll(P)].map(m=>m[1]);
+    if(TOT.test(l)&&!/sous/i.test(l)){if(pr.length&&total==null)total=toN(pr[pr.length-1]);pend='';continue}
+    if(SKIP.test(l)||ADDR.test(l)){pend='';continue}
+    if(!pr.length){if(/\p{L}{3,}/u.test(l))pend=l;continue}
+    const t=toN(pr[pr.length-1]);
+    let q=1,u='',pu=0;
+    const kg=l.match(/(\d+[.,]\d{1,3})\s*k\s*g/i);
+    if(kg){q=toN(kg[1]);u='kg'}else{const qx=l.match(/(?:^|\s)(\d{1,3})\s*[xX*]\s/);if(qx){q=+qx[1];u='pièce'}}
+    const pk=l.match(/[xX*@]\s*(\d+[.,]\d{2})/);
+    if(pk)pu=toN(pk[1]);else if(pr.length>=2)pu=toN(pr[pr.length-2]);
+    let d=l.replace(P,' ').replace(/(\d+[.,]\d{1,3})\s*k\s*g/ig,' ').replace(/€|eur\b|\/\s*kg/ig,' ').replace(/(?:^|\s)\d{1,3}\s*[xX*@](?=\s)/g,' ').replace(/[^\p{L}\d' .%-]/gu,' ').replace(/\s[A-D]$/,'').replace(/\s+/g,' ').trim();
+    d=d.replace(/(?:^|\s)[xX*@](?=\s|$)/g,' ').replace(/\s+/g,' ').replace(/^[\s:;.,'\-]+|[\s:;.,'\-]+$/g,'');
+    const okD=x=>/\p{L}{4,}/u.test(x)||/\p{L}{3,}\s+\p{L}{3,}/u.test(x);
+    if(!okD(d)){if(pend&&okD(pend))d=pend.replace(/^[\s:;.,'\-]+|[\s:;.,'\-]+$/g,'');else{pend='';continue}}
+    out.push({designation:d,quantite:q,unite:u,prix_unitaire:pu||null,total:t});
+    pend='';
+  }
+  return{date,lignes:out,total_ttc:total};
+}
+async function queue(){
+  if(busy)return;busy=true;
+  let tk;
+  while((tk=cur.tickets.find(t=>t.status==='wait'))){
+    const mine=cur;tk.status='run';tk.p=0;ocrTk=tk;renderTickets();
+    try{
+      const w=await getOcr();
+      const img=await prep(tk.file);
+      const {data}=await w.recognize(img);
+      if(mine!==cur)continue;
+      const v=parseTicket(data.text||'');
+      if(!v.lignes.length)v.erreur='Aucun prix trouvé : reprenez la photo plus nette, ou tapez les lignes.';
+      readTicket(tk,v);
+    }catch(e){
+      tk.status='err';tk.msg='Lecture impossible : reprenez la photo.';
+      if(!ocrW)tk.msg='Le lecteur de tickets ne s\'est pas chargé. Ouvrez l\'application une fois avec Internet.';
+    }
+    ocrTk=null;renderTickets();
+  }
+  busy=false;
+}
+function readTicket(tk,v){
+  const L=Array.isArray(v?.lignes)?v.lignes:[];
+  if(!L.length){tk.status='err';tk.msg=v?.erreur||'Aucun article trouvé.';return}
+  const d=/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')?v.date:'';
+  tk.date=d;
+  const src='Ticket '+tk.n+(d?' du '+frDate(d):'');
+  const add=L.map(x=>{
+    let q=num(x.quantite)||1,u=String(x.unite||'');let t=num(x.total),pu=num(x.prix_unitaire);
+    if(q===1&&!u&&pu&&t&&Math.abs(pu-t)>0.01){const k=t/pu;if(Math.abs(k-Math.round(k))<0.005){q=Math.round(k);u='pièce'}else{q=Math.round(k*1000)/1000;u='kg'}}
+    if(!t&&pu)t=r2(q*pu);if(!pu&&t)pu=r2(t/q);
+    const r=RATES.includes(num(x.tva))&&x.tva!=null?num(x.tva):defRate();
+    return{id:uid(),d:String(x.designation||'Article'),q,u,pu,t:r2(t),tva:r,src,tk:tk.id};
+  });
+  cur.lines.push(...add);
+  tk.sum=r2(add.reduce((s,l)=>s+l.t,0));tk.total=v.total_ttc!=null?r2(num(v.total_ttc)):null;
+  tk.status='ok';tk.msg='';
+  renderLines();
+}
+function renderTickets(){
+  $('#tks').innerHTML=cur.tickets.map(t=>{
+    let s;
+    if(t.status==='wait')s='<span>En attente…</span>';
+    else if(t.status==='run')s=`<span class="st-run">Lecture du ticket… ${t.p?t.p+' %':''}</span>`;
+    else if(t.status==='err')s=`<span class="st-err">${esc(t.msg)}</span><button data-retry="${t.id}">Réessayer</button>`;
+    else{
+      const diff=t.total!=null&&Math.abs(t.total-t.sum)>0.02;
+      s=`<span class="st-ok">Lu : ${money(t.sum)} — vérifiez les lignes</span>${diff?`<span class="st-err">Le ticket indique ${money(t.total)} : vérifiez les lignes.</span>`:''}<button data-grp="${t.id}">Regrouper en une ligne</button>`;
+    }
+    return `<div class="tk"><img src="${t.url}" alt="Ticket ${t.n}"><div><b>Ticket ${t.n}</b>${s}<button data-rm="${t.id}" class="ghost">Retirer</button></div></div>`;
+  }).join('');
+}
+$('#tks').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const t=cur.tickets.find(x=>x.id===(b.dataset.retry||b.dataset.grp||b.dataset.rm));if(!t)return;
+  if(b.dataset.retry){t.status='wait';renderTickets();queue()}
+  else if(b.dataset.rm){cur.tickets=cur.tickets.filter(x=>x!==t);cur.lines=cur.lines.filter(l=>l.tk!==t.id);URL.revokeObjectURL(t.url);renderTickets();renderLines()}
+  else if(b.dataset.grp){
+    const mine=cur.lines.filter(l=>l.tk===t.id);if(!mine.length)return;
+    const g={};mine.forEach(l=>g[l.tva]=(g[l.tva]||0)+num(l.t));
+    const at=cur.lines.indexOf(mine[0]);
+    const lbl='Achats boucherie'+(t.date?' du '+frDate(t.date):'')+' (ticket '+t.n+')';
+    const nl=Object.keys(g).map(r=>({id:uid(),d:lbl,q:1,u:'',pu:r2(g[r]),t:r2(g[r]),tva:num(r),src:'Ticket '+t.n+' regroupé',tk:t.id}));
+    cur.lines=cur.lines.filter(l=>l.tk!==t.id);cur.lines.splice(at,0,...nl);renderLines();
+  }
+});
+
+/* lignes */
+function renderLines(){
+  $('#lines').innerHTML=cur.lines.length?cur.lines.map(l=>{
+    const rs=RATES.includes(l.tva)?RATES:[...RATES,l.tva].sort((a,b)=>a-b);
+    return `<div class="ln" data-id="${l.id}">
+      <input class="d" data-f="d" value="${esc(l.d)}" placeholder="Désignation" aria-label="Désignation">
+      <button class="del" aria-label="Supprimer la ligne">×</button>
+      <label>Poids / Qté<input data-f="q" inputmode="decimal" value="${esc(fin(l.q))}"></label>
+      <label>Unité<input data-f="u" value="${esc(l.u)}"></label>
+      <label>Prix au kg<input data-f="pu" inputmode="decimal" value="${esc(fin(l.pu))}"></label>
+      <label>TVA<select data-f="tva">${rs.map(r=>`<option value="${r}"${r===l.tva?' selected':''}>${frate(r)} %</option>`).join('')}</select></label>
+      <label class="t">Montant TTC<input data-f="t" inputmode="decimal" value="${esc(fin(l.t))}"></label>
+      <span class="src">${esc(l.src)}</span></div>`}).join(''):'<p class="empty">Aucune ligne : prenez un ticket en photo ou ajoutez une ligne à la main.</p>';
+  renderTotals();
+}
+$('#lines').addEventListener('input',e=>{
+  const f=e.target.dataset.f;if(!f)return;
+  const row=e.target.closest('.ln'),l=cur.lines.find(x=>x.id===row.dataset.id);if(!l)return;
+  const v=e.target.value;
+  if(f==='d'||f==='u')l[f]=v;
+  else if(f==='tva')l.tva=num(v);
+  else{
+    l[f]=num(v);
+    if(f==='q'||f==='pu'){l.t=r2(num(l.q)*num(l.pu));row.querySelector('[data-f=t]').value=fin(l.t)}
+    else if(f==='t'&&num(l.q)){l.pu=r2(l.t/num(l.q));row.querySelector('[data-f=pu]').value=fin(l.pu)}
+  }
+  renderTotals();
+});
+$('#lines').addEventListener('click',e=>{
+  if(!e.target.closest('.del'))return;
+  const id=e.target.closest('.ln').dataset.id;cur.lines=cur.lines.filter(l=>l.id!==id);renderLines();
+});
+$('#addLine').addEventListener('click',()=>{
+  cur.lines.push({id:uid(),d:'',q:'',u:'kg',pu:0,t:0,tva:defRate(),src:'Saisie manuelle'});
+  renderLines();const all=document.querySelectorAll('#lines .d');all[all.length-1]?.focus();
+});
+
+function totals(lines){
+  const g={};for(const l of lines)g[l.tva]=(g[l.tva]||0)+num(l.t);
+  const rows=Object.keys(g).map(Number).sort((a,b)=>a-b).map(r=>{const ttc=r2(g[r]),ht=r2(ttc/(1+r/100));return{r,ttc,ht,tva:r2(ttc-ht)}});
+  const s=k=>r2(rows.reduce((a,x)=>a+x[k],0));
+  return{rows,ht:s('ht'),tva:s('tva'),ttc:s('ttc')};
+}
+function renderTotals(){
+  const T=totals(cur.lines);
+  $('#tot').innerHTML=`<div><span>Total HT</span><b>${money(T.ht)}</b></div>`+
+    T.rows.map(x=>`<div><span>TVA ${frate(x.r)} % sur ${money(x.ht)}</span><span>${money(x.tva)}</span></div>`).join('')+
+    `<div><span>Total TVA</span><b>${money(T.tva)}</b></div><div class="big"><span>Total TTC</span><span>${money(T.ttc)}</span></div>`+
+    (cur.noClient&&T.ht>150?`<p class="warn">Attention : pour un client professionnel, une facture sans nom de client n'est permise que jusqu'à 150 € HT. Au-delà, ajoutez le client.</p>`:'');
+}
+$('#idate').addEventListener('input',e=>cur.date=e.target.value);
+$('#inote').addEventListener('input',e=>cur.note=e.target.value);
+$('#ino').addEventListener('input',e=>cur.no=e.target.value.trim());
+
+function nextNo(date){
+  const y=(date||today()).slice(0,4),p='F-'+y+'-';
+  const m=st.invoices.map(i=>i.no||'').filter(n=>n.startsWith(p)).map(n=>parseInt(n.slice(p.length),10)||0);
+  return p+String((m.length?Math.max(...m):0)+1).padStart(4,'0');
+}
+async function saveCur(){
+  const c=cur.noClient?{id:null,soc:''}:(st.clients.find(x=>x.id===cur.clientId)||cur.client);
+  if(!c){$('#invMsg').textContent='Choisissez un client, ou « Sans client » pour une facture simplifiée.';$('#cq').focus();return null}
+  const lines=cur.lines.filter(l=>l.d.trim()||num(l.t));
+  if(!lines.length){$('#invMsg').textContent='Ajoutez au moins une ligne.';return null}
+  if(!cur.no)cur.no=nextNo(cur.date);
+  if(st.invoices.some(i=>i.no===cur.no&&i.id!==cur.id)){$('#invMsg').textContent='Le numéro '+cur.no+' existe déjà : changez-le.';return null}
+  cur.id=cur.id||uid();
+  const T=totals(lines);
+  const inv={id:cur.id,no:cur.no,date:cur.date||today(),clientId:c.id,client:{...c},noClient:!!cur.noClient,lines:lines.map(({tk,...l})=>l),note:cur.note,ht:T.ht,tva:T.tva,ttc:T.ttc,saved:new Date().toISOString()};
+  $('#ino').value=cur.no;
+  showWa(inv);
+  try{await put('invoices',inv);$('#invMsg').textContent='Facture '+inv.no+' enregistrée.';toast('Facture '+inv.no+' enregistrée')}
+  catch(e){$('#invMsg').textContent='Enregistrement impossible : '+(e?.message||'réessayez.')}
+  return inv;
+}
+const telIntl=inv=>{let t=inv.noClient?'':String(inv.client?.tel||'').replace(/[^\d+]/g,'');
+  if(t.startsWith('+'))t=t.slice(1);else if(t.startsWith('00'))t=t.slice(2);else if(/^0\d{9}$/.test(t))t='33'+t.slice(1);
+  return t.length>=8?t:''};
+const msgOf=inv=>'Bonjour, voici votre facture N° '+inv.no+' du '+frDate(inv.date)+' : '+money(inv.ttc).replace(/ /g,' ')+' TTC.\n'+(st.shop.name||'')+(st.shop.tel?' — '+st.shop.tel:'');
+
+function waUrl(inv){return 'https://wa.me/'+telIntl(inv)+'?text='+encodeURIComponent(msgOf(inv))}
+function smsUrl(inv){const t=telIntl(inv);return 'sms:'+(t?'+'+t:'')+'?body='+encodeURIComponent(msgOf(inv))}
+function sendSms(inv){if(window.claude){toast('Dans la démo, le SMS ne peut pas s\'ouvrir : il marchera une fois l\'application installée.');return}location.href=smsUrl(inv)}
+function showWa(inv){
+  const b=$('#waBox');b.classList.remove('hide');
+  b.classList.toggle('hide',!telIntl(inv));
+  b.innerHTML=telIntl(inv)?`<a class="wa2" href="${esc(waUrl(inv))}" target="_blank" rel="noopener">Ouvrir la conversation WhatsApp de ${esc(inv.client.soc)}</a>`:'';
+}
+$('#saveInv').addEventListener('click',saveCur);
+$('#pdfInv').addEventListener('click',async()=>{const inv=await saveCur();if(inv)pdf(inv,false,true)});
+$('#smsInv').addEventListener('click',async()=>{const inv=await saveCur();if(inv)sendSms(inv)});
+$('#bwInv').addEventListener('click',async()=>{const inv=await saveCur();if(inv)pdf(inv,true)});
+$('#resetInv').addEventListener('click',()=>{resetCur();toast('Nouvelle facture')});
+
+function openInvoice(inv){
+  resetCur();
+  cur={...blank(),noClient:!!inv.noClient,id:inv.id,no:inv.no,date:inv.date,clientId:inv.clientId,client:inv.client,note:inv.note||'',lines:inv.lines.map(l=>({...l}))};
+  $('#ino').value=cur.no;$('#idate').value=cur.date;$('#inote').value=cur.note;
+  renderClientPick();renderTickets();renderLines();showWa(inv);go('facture');
+}
+
+/* ---------- PDF ---------- */
+const monoOf=n=>{const r=String(n||'').replace(/^boucherie\s*(de\s+|du\s+|des\s+)?/i,'').trim();return(/^\S{1,3}$/.test(r)?r:r.split(/\s+/).map(w=>w[0]).join('').slice(0,2)||'B').toUpperCase()};
+async function pdf(inv,bw,wa){
+  if(!window.jspdf){toast('Le générateur PDF n\'est pas chargé : vérifiez la connexion.');return}
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
+  const cl=t=>String(t??'').replace(/[  ]/g,' ');
+  const s=st.shop,c=inv.client||{},W=210,M=15,nc=!!inv.noClient;
+  /* couleur, ou noir et blanc : pas d'aplats sombres, que des traits et du gris très clair */
+  const WH=[255,255,255],DK=[27,20,20],BK=[0,0,0];
+  const RED=bw?BK:[163,18,31],SOFT=bw?[242,242,242]:[246,241,240],MUT=bw?[85,85,85]:[125,112,110],LINE=bw?[150,150,150]:[225,215,213];
+  const HEAD=bw?BK:WH,HEADSUB=bw?[60,60,60]:[215,205,203];
+  const name=cl(s.name||'Ma boucherie'),mono=monoOf(s.name);
+  /* bandeau */
+  if(bw){
+    doc.setDrawColor(...BK);doc.setLineWidth(0.6);doc.line(M,52,W-M,52);
+    for(let x=M;x<W-M;x+=12){doc.setFillColor(...BK);doc.rect(x,6,6,2.2,'F')}
+  }else{
+    doc.setFillColor(...DK);doc.rect(0,0,W,52,'F');
+    for(let x=0;x<W;x+=14){doc.setFillColor(...RED);doc.rect(x,0,7,6,'F');doc.setFillColor(...WH);doc.rect(x+7,0,7,6,'F')}
+    doc.setFillColor(...RED);doc.rect(0,6,W,1.2,'F');
+  }
+  /* monogramme */
+  doc.setLineWidth(0.8);
+  if(bw){doc.setDrawColor(...BK);doc.setLineWidth(1.2);doc.circle(M+13,29,13,'S')}else{doc.setFillColor(...RED);doc.setDrawColor(...WH);doc.circle(M+13,29,13,'FD')}
+  doc.setFont('helvetica','bold');doc.setTextColor(...HEAD);doc.setFontSize(mono.length>2?13:17);doc.text(mono,M+13,29,{align:'center',baseline:'middle'});
+  doc.setFontSize(21);doc.text(name.toUpperCase(),M+31,24);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...HEADSUB);
+  let y=30.5;
+  for(const t of [[s.addr,[s.zip,s.city].filter(Boolean).join(' ')].filter(Boolean).join(', '),[s.tel&&'Tél. '+s.tel,s.email].filter(Boolean).join('  ·  '),[s.siret&&'SIRET '+s.siret,s.ape&&'APE '+s.ape].filter(Boolean).join('  ·  '),s.tvaNo&&'N° TVA '+s.tvaNo])if(t){doc.text(cl(t),M+31,y);y+=4.4}
+  doc.setFont('helvetica','bold');doc.setFontSize(nc?20:26);doc.setTextColor(...HEAD);doc.text(nc?'FACTURE SIMPLIFIÉE':'FACTURE',W-M,26,{align:'right'});
+  doc.setFillColor(...RED);doc.rect(W-M-38,29.5,38,1,'F');
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...HEADSUB);
+  doc.text('N° '+cl(inv.no),W-M,37,{align:'right'});doc.text('Date : '+frDate(inv.date),W-M,42,{align:'right'});
+  /* infos + client */
+  const T=totals(inv.lines);
+  const by=62,cx=108;
+  const cLines=nc?[]:[c.contact,c.addr,[c.zip,c.city].filter(Boolean).join(' '),c.tel&&'Tél. '+c.tel,c.siret&&'SIRET '+c.siret,c.tva&&'N° TVA '+c.tva].filter(Boolean);
+  const bh=Math.max(34,17+cLines.length*4.8);
+  const lab=(t,x,yy)=>{doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text(t,x,yy)};
+  const big=(t,x,yy,sz,col)=>{doc.setFont('helvetica','bold');doc.setFontSize(sz);doc.setTextColor(...col);doc.text(t,x,yy)};
+  lab('FACTURE N°',M,by+4);big(cl(inv.no),M,by+10,12,DK);
+  lab('DATE',M+44,by+4);big(frDate(inv.date),M+44,by+10,12,DK);
+  doc.setFillColor(...SOFT);doc.rect(cx,by-2,W-M-cx,bh,'F');doc.setFillColor(...RED);doc.rect(cx,by-2,1.6,bh,'F');
+  if(bw){doc.setDrawColor(...LINE);doc.setLineWidth(0.3);doc.rect(cx,by-2,W-M-cx,bh,'S')}
+  if(nc){
+    lab('MONTANT À PAYER',cx+6,by+5);big(cl(money(T.ttc)),cx+6,by+17,24,RED);
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...MUT);doc.text('TVA comprise : '+cl(money(T.tva)),cx+6,by+25);
+  }else{
+    lab('MONTANT À PAYER',M,by+20);big(cl(money(T.ttc)),M,by+29,20,RED);
+    lab('FACTURÉ À',cx+6,by+4);big(cl(c.soc||''),cx+6,by+10.5,12.5,DK);
+    doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(60,50,50);cLines.forEach((t,i)=>doc.text(cl(t),cx+6,by+16.5+i*4.8));
+  }
+  const isKg=l=>/kg/i.test(l.u||'');
+  const qs=l=>{const q=num(l.q);if(isKg(l))return q.toFixed(3).replace('.',',')+' kg';return(q%1?String(q).replace('.',','):String(q))+(l.u?' '+l.u:'')};
+  const multi=T.rows.length>1,allKg=inv.lines.every(isKg),anyKg=inv.lines.some(isKg);
+  const ph=allKg?'Prix au kg':anyKg?'Prix kg / unité':'Prix unitaire';
+  const colS={0:{cellWidth:'auto',fontStyle:'bold'},1:{halign:'right',cellWidth:30},2:{halign:'right',cellWidth:32}};
+  if(multi)colS[3]={halign:'right',cellWidth:17};colS[multi?4:3]={halign:'right',cellWidth:34,fontStyle:'bold'};
+  /* bas de page ancré : bande de pied, mentions, totaux ; le tableau remplit le reste */
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);
+  const fw=[inv.note,s.iban&&'Règlement par virement — IBAN : '+s.iban,s.ment||DEF_MENT].filter(Boolean).map(f=>doc.splitTextToSize(cl(f),W-2*M));
+  const footH=fw.reduce((a,w)=>a+w.length*4+2.2,0);
+  const BOT=283,footTop=BOT-footH;
+  const totH=(2+T.rows.length)*6+20;
+  const totTop=footTop-6-totH;
+  const tblBot=totTop-5;
+  const tStart=by+bh+8;
+  const pageDeco=()=>{
+    const ft=cl([name,[s.zip,s.city].filter(Boolean).join(' '),s.tel].filter(Boolean).join('   ·   '));
+    doc.setFont('helvetica','bold');doc.setFontSize(8.5);
+    if(bw){doc.setDrawColor(...BK);doc.setLineWidth(0.4);doc.line(M,288.5,W-M,288.5);doc.setTextColor(...BK)}
+    else{doc.setFillColor(...DK);doc.rect(0,289,W,8,'F');doc.setFillColor(...RED);doc.rect(0,288.2,W,0.8,'F');doc.setTextColor(...WH)}
+    doc.text(ft,W/2,294,{align:'center'})};
+  doc.autoTable({
+    startY:tStart,margin:{left:M,right:M,top:20,bottom:297-tblBot},theme:'grid',
+    head:[['Désignation','Poids / Qté',ph,...(multi?['TVA']:[]),'Montant TTC']],
+    body:inv.lines.map(l=>[cl(l.d),cl(qs(l)),cl(money(l.pu)),...(multi?[frate(l.tva)+' %']:[]),cl(money(l.t))]),
+    styles:{fontSize:10.5,cellPadding:{top:3,bottom:3,left:3,right:3},textColor:bw?BK:DK,lineColor:LINE,lineWidth:bw?0.25:0.2},
+    headStyles:bw?{fillColor:WH,textColor:BK,fontStyle:'bold',fontSize:9.5,lineColor:BK,lineWidth:0.4}:{fillColor:DK,textColor:255,fontStyle:'bold',fontSize:9.5,lineColor:DK},
+    alternateRowStyles:{fillColor:bw?WH:[250,247,246]},
+    columnStyles:colS,
+    didParseCell:d=>{if(d.section==='head'&&d.column.index>0)d.cell.styles.halign='right'},
+    didDrawPage:pageDeco
+  });
+  const tb=doc.lastAutoTable,f0=tb.finalY;
+  if(!bw){doc.setFillColor(...RED);doc.rect(M,tStart-0.01,W-2*M,0.9,'F')}
+  if(tblBot-f0>1){
+    doc.setDrawColor(...LINE);doc.setLineWidth(bw?0.25:0.2);doc.rect(M,f0,W-2*M,tblBot-f0);
+    let x=M;tb.columns.slice(0,-1).forEach(col=>{x+=col.width;doc.line(x,f0,x,tblBot)});
+  }
+  /* totaux */
+  const tx=104;
+  doc.setFillColor(...SOFT);doc.rect(tx,totTop,W-M-tx,totH-12,'F');
+  if(bw){doc.setDrawColor(...LINE);doc.setLineWidth(0.3);doc.rect(tx,totTop,W-M-tx,totH-12,'S')}
+  let ty=totTop+7;
+  const row=(a,b,bold)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(10);doc.setTextColor(...(bw?BK:DK));doc.text(cl(a),tx+5,ty);doc.text(cl(b),W-M-4,ty,{align:'right'});ty+=6};
+  row('Total HT',money(T.ht),true);
+  T.rows.forEach(x=>row('TVA '+frate(x.r)+' %  (base '+money(x.ht)+')',money(x.tva)));
+  row('Total TVA',money(T.tva),true);
+  const ny=totTop+totH-12;
+  if(bw){doc.setDrawColor(...BK);doc.setLineWidth(0.9);doc.rect(tx,ny,W-M-tx,12,'S');doc.setTextColor(...BK)}
+  else{doc.setFillColor(...RED);doc.rect(tx,ny,W-M-tx,12,'F');doc.setTextColor(...WH)}
+  doc.setFont('helvetica','bold');doc.setFontSize(12.5);
+  doc.text('NET À PAYER TTC',tx+5,ny+7.8);doc.text(cl(money(T.ttc)),W-M-4,ny+7.8,{align:'right'});
+  /* mentions */
+  doc.setDrawColor(...LINE);doc.setLineWidth(0.2);doc.line(M,footTop-3.5,W-M,footTop-3.5);
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUT);
+  let fy=footTop+0.5;for(const w of fw){doc.text(w,M,fy);fy+=w.length*4+2.2}
+  const blob=doc.output('blob');
+  const fname='Facture '+inv.no.replace(/[^\w-]/g,'')+(bw?' noir et blanc':'')+'.pdf';
+  await shareOrSave(blob,fname,'application/pdf',wa?msgOf(inv):'');
+}
+async function shareOrSave(blob,fname,type,text){
+  /* démo dans Claude : le partage n'existe pas, on propose le fichier */
+  if(window.claude){try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:fname,data:blob});return}}catch(e){if(e?.code==='declined')return}}
+  const file=new File([blob],fname,{type});
+  const data=text?{files:[file],text}:{files:[file]};
+  if(navigator.canShare&&navigator.canShare(data)){
+    try{await navigator.share(data);return}
+    catch(e){if(e?.name==='AbortError')return}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  toast('Fichier enregistré dans Téléchargements');
+}
+
+/* ---------- listes ---------- */
+function renderInvoices(){
+  const q=$('#fq').value.trim().toLowerCase();
+  const l=st.invoices.filter(i=>!q||(i.no+' '+(i.client?.soc||'')).toLowerCase().includes(q)).sort((a,b)=>(b.date+b.no).localeCompare(a.date+a.no));
+  $('#flist').innerHTML=l.length?l.map(i=>`<div class="item"><div class="info"><strong>${esc(i.noClient?'Sans client (facture simplifiée)':i.client?.soc||'')}</strong>${esc(i.no)} · ${esc(frDate(i.date))} · ${i.lines.length} ligne${i.lines.length>1?'s':''}</div><span class="amt">${money(i.ttc)}</span><div class="btns"><button data-pdf="${esc(i.id)}" class="wa" aria-label="Envoyer par WhatsApp"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-4px;margin-inline-end:6px"><path fill="currentColor" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 2a7 7 0 1 1-3.6 13l-.3-.2-2.4.6.6-2.3-.2-.4A7 7 0 0 1 12 5Zm-3 3.5c-.3 0-.7.1-.9.5-.3.4-.9 1-.9 2.3s1 2.7 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.7.2-1.2.2-1.3-.1-.1-.2-.2-.5-.3l-1.7-.8c-.3-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4H9Z"/></svg>WhatsApp</button><button data-sms="${esc(i.id)}" aria-label="Envoyer par SMS"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-4px;margin-inline-end:6px"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2Zm0 2v11l3-2h13V6H4Zm3 3h10v2H7V9Zm0 3h7v2H7v-2Z"/></svg>SMS</button><button data-bw="${esc(i.id)}">Imprimer N&amp;B</button><button data-open="${esc(i.id)}">Ouvrir</button><button data-del="${esc(i.id)}" class="ghost">Supprimer</button></div></div>`).join(''):`<p class="empty">${q?'Aucune facture trouvée.':'Aucune facture enregistrée pour l\'instant.'}</p>`;
+}
+$('#fq').addEventListener('input',renderInvoices);
+$('#flist').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=st.invoices.find(x=>x.id===(b.dataset.pdf||b.dataset.sms||b.dataset.bw||b.dataset.open||b.dataset.del));if(!i)return;
+  if(b.dataset.pdf)pdf(i,false,true);else if(b.dataset.sms)sendSms(i);else if(b.dataset.bw)pdf(i,true);else if(b.dataset.open)openInvoice(i);
+  else if(b.dataset.armed){del('invoices',i.id);toast('Facture '+i.no+' supprimée');if(cur.id===i.id)resetCur()}
+  else{b.dataset.armed=1;b.textContent='Confirmer ?';b.classList.add('pri');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Supprimer';b.classList.remove('pri')}},4000)}
+});
+
+function renderClients(){
+  const q=$('#kq').value.trim().toLowerCase();
+  const l=st.clients.filter(c=>!q||match(c,q)).sort((a,b)=>cName(a).localeCompare(cName(b),'fr'));
+  $('#klist').innerHTML=l.length?l.map(c=>{
+    const n=st.invoices.filter(i=>i.clientId===c.id).length;
+    return `<div class="item"><div class="info"><strong>${esc(cName(c))}</strong>${esc(cAddr(c))}${c.contact?' · '+esc(c.contact):''}<br><span class="empty">${n} facture${n>1?'s':''}</span></div><div class="btns"><button data-inv="${esc(c.id)}" class="pri">Nouvelle facture</button><button data-edit="${esc(c.id)}">Modifier</button><button data-del="${esc(c.id)}" class="ghost">Supprimer</button></div></div>`}).join(''):`<p class="empty">${q?'Aucun client trouvé.':'Aucun client pour l\'instant : ajoutez le premier.'}</p>`;
+}
+$('#kq').addEventListener('input',renderClients);
+$('#knew').addEventListener('click',()=>openClient(null,$('#kq').value.trim(),false));
+$('#klist').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const c=st.clients.find(x=>x.id===(b.dataset.inv||b.dataset.edit||b.dataset.del));if(!c)return;
+  if(b.dataset.inv){resetCur();cur.clientId=c.id;renderClientPick();go('facture')}
+  else if(b.dataset.edit)openClient(c,'',false);
+  else if(b.dataset.armed){del('clients',c.id);toast(cName(c)+' supprimé')}
+  else{b.dataset.armed=1;b.textContent='Confirmer ?';b.classList.add('pri');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Supprimer';b.classList.remove('pri')}},4000)}
+});
+
+/* fiche client */
+let editing=null,pickAfter=false;
+function openClient(c,soc,pick){
+  editing=c;pickAfter=pick;
+  $('#cdlgT').textContent=c?'Modifier le client':'Nouveau client';
+  $('#cform').querySelectorAll('[data-k]').forEach(i=>i.value=c?(c[i.dataset.k]||''):'');
+  if(!c&&soc)$('#c-soc').value=soc;
+  $('#cdlg').showModal();$('#c-soc').focus();
+}
+$('#cCancel').addEventListener('click',()=>$('#cdlg').close());
+$('#cform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const o={id:editing?.id||uid()};
+  $('#cform').querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.value.trim());
+  if(!o.soc)return;
+  $('#cdlg').close();
+  if(pickAfter){cur.clientId=o.id}
+  try{await put('clients',o);toast(o.soc+' enregistré')}catch{toast('Enregistrement impossible')}
+  renderClientPick();
+});
+
+/* boucherie */
+let shopFilled=false;
+function fillShop(){
+  if(shopFilled&&document.activeElement?.closest('#shopForm'))return;
+  shopFilled=true;
+  $('#shopForm').querySelectorAll('[data-k]').forEach(i=>{i.value=st.shop[i.dataset.k]??(i.dataset.k==='rate'?'5.5':i.dataset.k==='ment'?DEF_MENT:'')});
+  $('#brand').textContent=st.shop.name||'Factures boucherie';$('#mono').textContent=monoOf(st.shop.name);
+  $('#setupNote').classList.toggle('hide',!!st.shop.name);
+}
+$('#shopForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  $('#shopForm').querySelectorAll('[data-k]').forEach(i=>st.shop[i.dataset.k]=i.value.trim());
+  $('#brand').textContent=st.shop.name||'Factures boucherie';$('#mono').textContent=monoOf(st.shop.name);$('#setupNote').classList.toggle('hide',!!st.shop.name);
+  try{await putShop();$('#shopMsg').textContent='Informations enregistrées.';toast('Informations enregistrées')}catch{$('#shopMsg').textContent='Enregistrement impossible, réessayez.'}
+});
+
+function renderAll(){renderInvoices();renderClients();if(cur)renderClientPick()}
+
+/* sauvegarde */
+$('#bkOut').addEventListener('click',()=>{
+  const d=today(),data=JSON.stringify({app:'factures-2m',v:1,date:d,shop:st.shop,clients:st.clients,invoices:st.invoices});
+  shareOrSave(new Blob([data],{type:'application/json'}),'Sauvegarde factures 2M '+d+'.json','application/json');
+  $('#bkMsg').textContent=st.clients.length+' clients et '+st.invoices.length+' factures dans la sauvegarde.';
+});
+$('#bkIn').addEventListener('click',()=>$('#bkFile').click());
+$('#bkFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const o=JSON.parse(await f.text());
+    if(o.app!=='factures-2m'||!Array.isArray(o.clients)||!Array.isArray(o.invoices))throw 0;
+    const merge=(kind,arr)=>{let n=0;for(const x of arr){if(!x||!x.id)continue;const i=st[kind].findIndex(y=>y.id===x.id);if(i>=0)st[kind][i]=x;else{st[kind].push(x);n++}}return n};
+    const nc=merge('clients',o.clients),ni=merge('invoices',o.invoices);
+    if(o.shop&&o.shop.name&&!lsGet('shop',null))st.shop={...o.shop};
+    lsSet('clients',st.clients);lsSet('invoices',st.invoices);lsSet('shop',st.shop);
+    shopFilled=false;fillShop();renderAll();
+    $('#bkMsg').textContent='Sauvegarde du '+frDate(o.date)+' chargée : '+nc+' nouveaux clients, '+ni+' nouvelles factures. Rien n\'a été effacé.';
+  }catch{$('#bkMsg').textContent='Ce fichier n\'est pas une sauvegarde de l\'application.'}
+});
+
+/* installation sur l'écran d'accueil */
+let instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#instBtn').classList.remove('hide')});
+$('#instBtn').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('#instBtn').classList.add('hide')});
+addEventListener('appinstalled',()=>{$('#instBtn').classList.add('hide');toast('Application installée')});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+if(window.claude)$('#demoNote').classList.remove('hide');
+fillShop();renderAll();resetCur();
+}
+</script>
+</body>
+</html>
